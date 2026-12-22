@@ -39,8 +39,8 @@ def render(scores, goals, mode, notes, reveal=8, widescreen=False):
                 ax.add_patch(Wedge((0,0),value,lo,hi,facecolor=color,edgecolor='white',lw=1.3))
             if len(subs)>1:
                 angle=math.radians((hi+lo)/2)
-                ax.text(1.075*math.cos(angle),1.075*math.sin(angle),sub,ha='center',va='center',fontsize=9,color=INK)
-        angle=math.radians(start-22.5); radius=1.37 if name=='Academics' else 1.29
+                ax.text(1.075*math.cos(angle),1.075*math.sin(angle),sub,ha='center',va='center',fontsize=8,color=INK)
+        angle=math.radians(start-22.5); radius=1.29
         label=CHILD[name] if child else name.replace(' & ', ' &\n')
         ax.text(radius*math.cos(angle),radius*math.sin(angle),label,ha='center',va='center',fontsize=10.5 if widescreen else 12,weight='semibold',color=INK)
     ax.add_patch(Circle((0,0),1.62,fill=False,edgecolor='#DDBB62',lw=1.5))
