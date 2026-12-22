@@ -19,8 +19,10 @@ BG = '#FAFAF8'
 def render(scores, goals, mode, notes, reveal=8, widescreen=False):
     growth = mode != 'Report'
     child = mode == 'Child Feedback'
+    supports = [(domain, note) for domain, note in notes.items() if note.strip()]
+    show_supports = widescreen and growth and bool(supports)
     fig = plt.figure(figsize=(12.8, 7.2) if widescreen else (9, 9), facecolor=BG)
-    ax = fig.add_axes([.02, .12, .61, .76] if widescreen else [.035, .08, .93, .83])
+    ax = fig.add_axes([.02, .12, .61, .76] if show_supports else [.035, .08, .93, .83])
     ax.set_aspect('equal'); ax.set_xlim(-1.69,1.69); ax.set_ylim(-1.69,1.69); ax.axis('off')
     order = ['Reasoning','Academics','Attention','Planning','Language','Coordination','Social','Coping & Regulation']
     for i, name in enumerate(SECTORS):
@@ -47,18 +49,16 @@ def render(scores, goals, mode, notes, reveal=8, widescreen=False):
     title={'Report':'Agency Profile','Parent Feedback':'Agency Profile: Growth Goals','Child Feedback':'My Agency Wheel'}[mode]
     fig.text(.05,.95,title,fontsize=23,weight='bold',color=INK,va='top')
     if growth:
-        fig.legend(handles=[Patch(facecolor=INK,label='Today'),Patch(facecolor='#9CB0BD',hatch='///',label='Growth goal')],loc='lower center',bbox_to_anchor=(.32 if widescreen else .5,.045),ncol=2,frameon=False,fontsize=11)
-    if widescreen:
+        fig.legend(handles=[Patch(facecolor=INK,label='Today'),Patch(facecolor='#9CB0BD',hatch='///',label='Growth goal')],loc='lower center',bbox_to_anchor=(.32 if show_supports else .5,.045),ncol=2,frameon=False,fontsize=11)
+    if show_supports:
         fig.text(.66,.76,'My next steps' if child else 'Targeted supports',fontsize=19,weight='bold',color=INK)
         import textwrap
         y=.68
-        for domain, note in [(d,n) for d,n in notes.items() if n.strip()][:4]:
+        for domain, note in supports[:4]:
             fig.text(.66,y,CHILD.get(domain,domain).replace('\n',' ') if child else domain,fontsize=13,weight='bold',color=INK)
             wrapped=textwrap.fill(note,width=38,max_lines=3,placeholder='…')
             fig.text(.66,y-.035,wrapped,fontsize=11,color=INK,va='top')
             y-=.15
-        if not any(n.strip() for n in notes.values()):
-            fig.text(.66,.66,'Add personalized goals and supports\nin the profile editor.',fontsize=13,color=INK)
     fig.text(.05,.015,'AGENCY FRAMEWORK™  ·  Oren Boxer, Ph.D.',fontsize=9,color='#65727C')
     buf=io.BytesIO(); fig.savefig(buf,format='png',dpi=200,facecolor=BG); plt.close(fig)
     return buf.getvalue()
